@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rich Christmas Scene</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+  <style>
+    /* 1. 場景設定：夜空 */
+    body {
+      margin: 0;
+      height: 100vh;
+      /* 背景改為深藍夜空 */
+      background: linear-gradient(to bottom, #090a0f 0%, #1b2735 60%, #2c3e50 100%);
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Arial', sans-serif;
+    }
+
+    /* === 新增：背景環境 (雪丘與遠景) === */
+    .scene-background {
+      position: absolute;
+      width: 100%; height: 100%;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 1; /* 在最底層 */
+    }
+
+    /* 遠處的雪丘 */
+    .hill {
+      position: absolute;
+      bottom: 0;
+      width: 120%;
+      height: 25vh;
+      background: #e0f7fa; /* 淺藍白色雪地 */
+      border-radius: 100% 100% 0 0; /* 製作圓弧形狀 */
+      box-shadow: inset 0 -10px 20px rgba(0,0,0,0.1);
+    }
+    .hill-1 { left: -10%; bottom: -5vh; z-index: 2; }
+    .hill-2 { right: -20%; bottom: -2vh; height: 30vh; background: #b2ebf2; z-index: 1; /* 較遠的比較暗 */}
+
+    /* 遠處的樹影 (簡單三角形) */
+    .distant-tree {
+      position: absolute;
+      bottom: 20vh;
+      width: 0; height: 0;
+      border-left: 20px solid transparent;
+      border-right: 20px solid transparent;
+      border-bottom: 60px solid #1a2a3a; /* 深色剪影 */
+      z-index: 1;
+    }
+    .dt-1 { left: 15%; transform: scale(1.2); }
+    .dt-2 { left: 25%; bottom: 22vh; }
+    .dt-3 { right: 20%; transform: scale(1.5); bottom: 18vh; }
+
+
+    /* 雪花容器 (層級要提高) */
+    #snow-container {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 30; /* 最高層，蓋住所有東西 */
+    }
+    .snowflake {
+      position: absolute; top: -10px; background: white;
+      border-radius: 50%; opacity: 0.8; animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0% { transform: translateY(0) translateX(0); }
+      100% { transform: translateY(105vh) translateX(20px); } /* 簡化動畫，效能較好 */
+    }
+
+    /* 2. 聖誕樹主容器 (層級調整) */
+    .tree-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translateY(40px); /* 調整整體位置，坐在雪丘上 */
+      z-index: 10; /* 在背景之上 */
+    }
+
+    /* 3. 擬真樹葉層 (維持原樣) */
+    .branch {
+      position: relative; width: 0; height: 0;
+      border-left: solid transparent; border-right: solid transparent; border-bottom: solid;
+      border-radius: 50%; z-index: 5; margin-top: -50px;
+      filter: drop-shadow(0 10px 5px rgba(0,0,0,0.3));
+    }
+    .branch::after {
+      content: ''; position: absolute; top: 0; left: -50%; width: 100%; height: 100%; 
+      background: linear-gradient(90deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 40%, rgba(0,0,0,0.1) 60%, rgba(0,0,0,0.4) 100%);
+      transform-origin: center bottom; z-index: 1; 
+    }
+    .b-top { border-left-width: 60px; border-right-width: 60px; border-bottom-width: 80px; border-bottom-color: #2e7d32; z-index: 10; margin-top: 0; }
+    .b-middle-1 { border-left-width: 90px; border-right-width: 90px; border-bottom-width: 100px; border-bottom-color: #1b5e20; z-index: 9; }
+    .b-middle-2 { border-left-width: 120px; border-right-width: 120px; border-bottom-width: 120px; border-bottom-color: #1b5e20; z-index: 8; }
+    .b-bottom { border-left-width: 150px; border-right-width: 150px; border-bottom-width: 140px; border-bottom-color: #0d4411; z-index: 7; }
+
+    /* 4. 樹幹 (維持原樣) */
+    .trunk {
+      width: 40px; height: 60px;
+      background: repeating-linear-gradient(90deg, #3e2723 0px, #4e342e 2px, #3e2723 5px), linear-gradient(90deg, #5d4037 0%, #3e2723 80%);
+      margin-top: -20px; z-index: 2; /* 調整層級，要在禮物後面 */
+      border-radius: 0 0 5px 5px;
+      box-shadow: inset 0 10px 10px rgba(0,0,0,0.5);
+    }
+    /* 樹下的深色陰影 */
+    .trunk-shadow {
+        position: absolute; bottom: 0px; width: 180px; height: 30px;
+        background: rgba(0,0,0,0.3); border-radius: 50%; z-index: 1; filter: blur(5px);
+    }
+
+
+    /* 5. 裝飾：星星 (維持原樣) */
+    .star {
+      position: absolute; top: -25px; z-index: 20;
+      font-size: 50px; color: #ffeb3b; filter: drop-shadow(0 0 10px #ffeb3b);
+      animation: starPulse 2s infinite alternate;
+    }
+    .star::before { content: '★'; }
+    @keyframes starPulse {
+      0% { transform: scale(1); filter: drop-shadow(0 0 10px #ffeb3b); }
+      100% { transform: scale(1.2); filter: drop-shadow(0 0 25px #ffeb3b); }
+    }
+
+    /* 6. 裝飾群組容器 */
+    .decorations-group {
+      position: absolute; width: 100%; height: 100%; top: 0; left: 0; pointer-events: none; z-index: 15; 
+    }
+
+    /* 燈泡 (維持原樣) */
+    .light {
+      position: absolute; width: 12px; height: 12px; border-radius: 50%;
+      box-shadow: 1px 1px 5px rgba(0,0,0,0.5); animation: flash 1.5s infinite alternate;
+      left: 50%; transform: translateX(-50%);
+    }
+    .light.red { background: #f44336; box-shadow: 0 0 10px #f44336; }
+    .light.yellow { background: #ffeb3b; box-shadow: 0 0 10px #ffeb3b; }
+    .light.blue { background: #2196f3; box-shadow: 0 0 10px #2196f3; }
+    .light.purple { background: #e040fb; box-shadow: 0 0 10px #e040fb; }
+    @keyframes flash {
+      0%, 100% { opacity: 1; transform: scale(1) translateX(-50%); }
+      50% { opacity: 0.5; transform: scale(0.8) translateX(-50%); }
+    }
+
+    /* === 新增：裝飾彩球 (Baubles) === */
+    .bauble {
+        position: absolute; width: 16px; height: 16px; border-radius: 50%;
+        /* 使用徑向漸層製造立體光澤感 */
+        background: radial-gradient(circle at 30% 30%, #fff, #ff0000 40%, #990000 90%);
+        box-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        left: 50%; transform: translateX(-50%);
+    }
+    .bauble.gold { background: radial-gradient(circle at 30% 30%, #fff, #ffd700 40%, #b8860b 90%); }
+    .bauble.silver { background: radial-gradient(circle at 30% 30%, #fff, #e0e0e0 40%, #9e9e9e 90%); }
+
+
+    /* === 新增：樹下禮物盒 === */
+    .presents-container {
+        position: absolute;
+        bottom: 10px;
+        display: flex;
+        align-items: flex-end;
+        z-index: 3; /* 擋住樹幹底部 */
+    }
+    .present {
+        position: relative; width: 40px; height: 40px;
+        background: #d32f2f; box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+        margin: 0 -5px; /* 讓禮物稍微重疊 */
+    }
+    /* 禮物緞帶 (十字) */
+    .present::before { content: ''; position: absolute; width: 8px; height: 100%; background: #ffeb3b; left: 50%; transform: translateX(-50%); }
+    .present::after { content: ''; position: absolute; height: 8px; width: 100%; background: #ffeb3b; top: 40%; }
+    
+    .p1 { height: 50px; width: 50px; background: #1976d2; left: -20px;} .p1::before, .p1::after { background: #fff;}
+    .p2 { height: 35px; width: 60px; background: #388e3c; z-index: 2;} .p2::before, .p2::after { background: #ff5252;}
+    .p3 { height: 45px; width: 45px; right: -15px;}
+
+
+    /* 祝福文字 (更換字體) */
+    .text {
+      position: absolute; bottom: 40px; color: #fff;
+      font-size: 36px; 
+      /* 使用新引入的字體 */
+      font-family: 'Mountains of Christmas', cursive;
+      letter-spacing: 2px; text-shadow: 0 2px 10px rgba(255,215,0, 0.5);
+      z-index: 40;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="snow-container"></div>
+
+  <div class="scene-background">
+      <div class="distant-tree dt-1"></div>
+      <div class="distant-tree dt-2"></div>
+      <div class="distant-tree dt-3"></div>
+      <div class="hill hill-2"></div>
+      <div class="hill hill-1"></div>
+  </div>
+
+  <div class="tree-wrapper">
+    <div class="star"></div>
+
+    <div class="branch b-top"></div>
+    <div class="branch b-middle-1"></div>
+    <div class="branch b-middle-2"></div>
+    <div class="branch b-bottom"></div>
+
+    <div class="trunk"></div>
+    <div class="trunk-shadow"></div> <div class="presents-container">
+        <div class="present p1"></div>
+        <div class="present p2"></div>
+        <div class="present p3"></div>
+    </div>
+
+
+    <div class="decorations-group">
+      <div class="light red" style="top: 45px; margin-left: -20px; animation-delay: 0s;"></div>
+      <div class="light yellow" style="top: 55px; margin-left: 15px; animation-delay: 0.5s;"></div>
+      <div class="light blue" style="top: 95px; margin-left: -40px; animation-delay: 0.2s;"></div>
+      <div class="light purple" style="top: 110px; margin-left: 0px; animation-delay: 0.7s;"></div>
+      <div class="light red" style="top: 105px; margin-left: 35px; animation-delay: 0.3s;"></div>
+      <div class="light yellow" style="top: 165px; margin-left: -55px; animation-delay: 0.1s;"></div>
+      <div class="light blue" style="top: 185px; margin-left: -20px; animation-delay: 0.6s;"></div>
+      <div class="light red" style="top: 175px; margin-left: 45px; animation-delay: 0.4s;"></div>
+      <div class="light purple" style="top: 235px; margin-left: -75px; animation-delay: 0.8s;"></div>
+      <div class="light yellow" style="top: 255px; margin-left: -30px; animation-delay: 0.2s;"></div>
+      <div class="light red" style="top: 265px; margin-left: 25px; animation-delay: 0.5s;"></div>
+      <div class="light blue" style="top: 245px; margin-left: 70px; animation-delay: 0.9s;"></div>
+
+      <div class="bauble gold" style="top: 75px; margin-left: -10px;"></div>
+      <div class="bauble silver" style="top: 125px; margin-left: -30px;"></div>
+      <div class="bauble" style="top: 140px; margin-left: 20px;"></div> <div class="bauble gold" style="top: 200px; margin-left: -45px;"></div>
+      <div class="bauble silver" style="top: 215px; margin-left: 5px;"></div>
+      <div class="bauble" style="top: 205px; margin-left: 60px;"></div>
+    </div>
+
+  </div>
+
+  <div class="text">Merry Christmas!</div>
+
+  <script>
+    // 雪花程式碼 (稍作優化，增加雪花數量)
+    function createSnow() {
+      const snowContainer = document.getElementById('snow-container');
+      const snowflake = document.createElement('div');
+      snowflake.classList.add('snowflake');
+      snowflake.style.left = Math.random() * 100 + 'vw';
+      const size = Math.random() * 5 + 3; // 雪花小一點比較有景深感
+      snowflake.style.width = size + 'px';
+      snowflake.style.height = size + 'px';
+      const duration = Math.random() * 5 + 5; // 飄慢一點
+      snowflake.style.animationDuration = duration + 's';
+      snowflake.style.animationDelay = Math.random() * -5 + 's'; // 負延遲，讓畫面一開始就有雪
+      snowflake.style.opacity = Math.random() * 0.7 + 0.3;
+      snowContainer.appendChild(snowflake);
+      setTimeout(() => { snowflake.remove(); }, duration * 1000);
+    }
+    // 一開始先產生一批雪花
+    for(let i=0; i<50; i++) { createSnow(); }
+    // 接著持續產生
+    setInterval(createSnow, 100);
+  </script>
+
+</body>
+</html>
